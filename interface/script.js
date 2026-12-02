@@ -1,217 +1,254 @@
+
 // ==========================================
-// NOVATECH DELIVERY - SCRIPT.JS
-// Arquivo responsável pelo funcionamento do site
+// NOVATECH DELIVERY
+// SCRIPT.JS - INTEGRADO AO FLASK E SQLITE
 // ==========================================
 
 
-// ---------- DADOS DOS RESTAURANTES ----------
+// ==========================================
+// CONFIGURAÇÕES E DADOS
+// ==========================================
 
-// Lista dos possíveis status de um pedido
-const STATUS = ["Em preparação", "A caminho", "Entregue"];
+const STATUS = [
+    "Em preparação",
+    "A caminho",
+    "Entregue"
+];
 
-// Armazena os restaurantes, horários, descrições,
-// fotos e produtos disponíveis em cada estabelecimento
-const restaurantes = {
+const $ = (id) => document.getElementById(id);
 
-    // Primeiro restaurante
-    "Pizzaria Napoli": {
-        abre: 18, // Horário de abertura
-        fecha: 23, // Horário de fechamento
-        descricao: "Pizzas deliciosas preparadas na hora!",
-        foto: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800",
+let nome = "";
+let restAtual = null;
+let itemAtual = null;
+let modoEndereco = "pedido";
+let enderecoAtual = null;
 
-        // Produtos disponíveis na pizzaria
-        itens: [
-            { nome: "Margherita", preco: 40, foto: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600" },
-            { nome: "Calabresa", preco: 42, foto: "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=600" },
-            { nome: "Frango com Catupiry", preco: 48, foto: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600" },
-            { nome: "Quatro Queijos", preco: 50, foto: "https://images.unsplash.com/photo-1579751626657-72bc17010498?w=600" },
-            { nome: "Portuguesa", preco: 46, foto: "https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=600" },
-            { nome: "Pizza de Chocolate", preco: 45, foto: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600" }
-        ]
-    },
+let restaurantes = [];
+let pedidos = [];
 
-    // Segundo restaurante
-    "Burger Z": {
-        abre: 11,
-        fecha: 22,
-        descricao: "Hambúrgueres artesanais e muito saborosos!",
-        foto: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800",
+// CARRINHO
+let carrinho = [];
+let restauranteCarrinho = null;
 
-        // Produtos disponíveis na hamburgueria
-        itens: [
-            { nome: "X-Burger", preco: 25, foto: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600" },
-            { nome: "X-Bacon", preco: 30, foto: "https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600" },
-            { nome: "X-Salada", preco: 28, foto: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=600" },
-            { nome: "X-Tudo", preco: 35, foto: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600" },
-            { nome: "Batata Frita", preco: 15, foto: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600" },
-            { nome: "Onion Rings", preco: 18, foto: "https://images.unsplash.com/photo-1639024471283-03518883512d?w=600" }
-        ]
-    },
 
-    // Terceiro restaurante
-    "Padaria Central": {
-        abre: 6,
-        fecha: 12,
-        descricao: "Pães fresquinhos, cafés e lanches para começar o dia!",
-        foto: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800",
+// ==========================================
+// IMAGENS DOS RESTAURANTES
+// ==========================================
 
-        // Produtos disponíveis na padaria
-        itens: [
-            { nome: "Pão Francês", preco: 1.50, foto: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600" },
-            { nome: "Pão de Queijo", preco: 5, foto: "https://images.unsplash.com/photo-1608198093002-ad4e005484f7?w=600" },
-            { nome: "Coxinha", preco: 8, foto: "https://images.unsplash.com/photo-1627054248943-2c2c7e7e7e7e?w=600" },
-            { nome: "Misto Quente", preco: 12, foto: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600" },
-            { nome: "Café", preco: 5, foto: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600" },
-            { nome: "Suco Natural", preco: 8, foto: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600" }
-        ]
-    },
+const imagensRestaurantes = {
+    "Pizzaria Napoli":
+        "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800",
 
-    // Quarto restaurante
-    "Sushi House": {
-        abre: 18,
-        fecha: 23,
-        descricao: "A culinária japonesa com muito sabor e qualidade!",
-        foto: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800",
+    "Burger Z":
+        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800",
 
-        // Produtos disponíveis no restaurante japonês
-        itens: [
-            { nome: "Combo Sushi 10 peças", preco: 35, foto: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600" },
-            { nome: "Combo Sushi 20 peças", preco: 60, foto: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=600" },
-            { nome: "Hot Roll", preco: 28, foto: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=600" },
-            { nome: "Temaki de Salmão", preco: 32, foto: "https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=600" },
-            { nome: "Yakisoba", preco: 38, foto: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600" },
-            { nome: "Guioza", preco: 18, foto: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600" }
-        ]
-    },
+    "Padaria Central":
+        "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800",
 
-    // Quinto restaurante
-    "Cantina Bella": {
-        abre: 11,
-        fecha: 15,
-        descricao: "Massas italianas preparadas com receitas especiais!",
-        foto: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800",
+    "Sushi House":
+        "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800",
 
-        // Produtos disponíveis na cantina
-        itens: [
-            { nome: "Macarrão à Bolonhesa", preco: 32, foto: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=600" },
-            { nome: "Lasanha de Queijo", preco: 35, foto: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=600" },
-            { nome: "Lasanha à Bolonhesa", preco: 38, foto: "https://images.unsplash.com/photo-1619895092538-128341789043?w=600" },
-            { nome: "Nhoque ao Sugo", preco: 34, foto: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=600" },
-            { nome: "Ravioli de Queijo", preco: 36, foto: "https://images.unsplash.com/photo-1587740908075-9e245070dfaa?w=600" },
-            { nome: "Frango à Parmegiana", preco: 42, foto: "https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=600" }
-        ]
-    },
+    "Cantina Bella":
+        "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800",
 
-    // Sexto restaurante
-    "Açaí Tropical": {
-        abre: 12,
-        fecha: 22,
-        descricao: "Açaís, frutas e sobremesas para refrescar seu dia!",
-        foto: "https://images.unsplash.com/photo-1590301157890-4810ed352733?w=800",
-
-        // Produtos disponíveis na loja de açaí
-        itens: [
-            { nome: "Açaí 300ml", preco: 15, foto: "https://images.unsplash.com/photo-1590301157890-4810ed352733?w=600" },
-            { nome: "Açaí 500ml", preco: 22, foto: "https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=600" },
-            { nome: "Açaí 700ml", preco: 29, foto: "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=600" },
-            { nome: "Açaí com Morango", preco: 25, foto: "https://images.unsplash.com/photo- Strawberry?w=600" },
-            { nome: "Açaí com Nutella", preco: 28, foto: "https://images.unsplash.com/photo-1511381939415-e44015466834?w=600" },
-            { nome: "Milk-shake de Chocolate", preco: 18, foto: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600" }
-        ]
-    }
+    "Açaí Tropical":
+        "https://images.unsplash.com/photo-1590301157890-4810ed352733?w=800"
 };
 
 
-// ---------- DADOS DOS USUÁRIOS E PEDIDOS ----------
+// ==========================================
+// IMAGENS DOS PRODUTOS
+// ==========================================
 
-// Guarda os nomes dos usuários e seus endereços
-const contas = {};
+const imagensProdutos = {
+    "Margherita":
+        "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600",
 
-// Guarda todos os pedidos realizados
-const pedidos = {};
+    "Calabresa":
+        "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=600",
 
-// Número utilizado para identificar cada pedido
-let codigo = 1;
+    "Frango com Catupiry":
+        "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600",
 
-// Guarda o nome do usuário que está conectado
-let nome = "";
+    "Quatro Queijos":
+        "https://images.unsplash.com/photo-1579751626657-72bc17010498?w=600",
 
-// Guarda o restaurante selecionado
-let restAtual = "";
+    "Portuguesa":
+        "https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?w=600",
 
-// Guarda o produto escolhido pelo cliente
-let itemAtual = null;
+    "Pizza de Chocolate":
+        "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600",
 
-// Identifica se o endereço está sendo cadastrado
-// para um pedido ou apenas editado
-let modoEndereco = "pedido";
+    "X-Burger":
+        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600",
+
+    "X-Bacon":
+        "https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=600",
+
+    "X-Salada":
+        "https://images.unsplash.com/photo-1550547660-d9450f859349?w=600",
+
+    "X-Tudo":
+        "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600",
+
+    "Batata Frita":
+        "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600",
+
+    "Onion Rings":
+        "https://images.unsplash.com/photo-1639024471283-03518883512d?w=600",
+
+    "Pão Francês":
+        "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600",
+
+    "Pão de Queijo":
+        "https://images.unsplash.com/photo-1608198093002-ad4e005484f7?w=600",
+
+    "Coxinha":
+        "https://images.unsplash.com/photo-1627054248943-2c2c7e7e7e7e?w=600",
+
+    "Misto Quente":
+        "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600",
+
+    "Café":
+        "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600",
+
+    "Suco Natural":
+        "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600",
+
+    "Combo Sushi 10 peças":
+        "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600",
+
+    "Combo Sushi 20 peças":
+        "https://images.unsplash.com/photo-1553621042-f6e147245754?w=600",
+
+    "Hot Roll":
+        "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=600",
+
+    "Temaki de Salmão":
+        "https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=600",
+
+    "Yakisoba":
+        "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600",
+
+    "Guioza":
+        "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600",
+
+    "Macarrão à Bolonhesa":
+        "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=600",
+
+    "Lasanha de Queijo":
+        "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=600",
+
+    "Lasanha à Bolonhesa":
+        "https://images.unsplash.com/photo-1619895092538-128341789043?w=600",
+
+    "Nhoque ao Sugo":
+        "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=600",
+
+    "Ravioli de Queijo":
+        "https://images.unsplash.com/photo-1587740908075-9e245070dfaa?w=600",
+
+    "Frango à Parmegiana":
+        "https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=600",
+
+    "Açaí 300ml":
+        "https://images.unsplash.com/photo-1590301157890-4810ed352733?w=600",
+
+    "Açaí 500ml":
+        "https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=600",
+
+    "Açaí 700ml":
+        "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=600",
+
+    "Açaí com Morango":
+        "https://images.unsplash.com/photo-1590301157890-4810ed352733?w=600",
+
+    "Açaí com Nutella":
+        "https://images.unsplash.com/photo-1511381939415-e44015466834?w=600",
+
+    "Milk-shake de Chocolate":
+        "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600"
+};
 
 
-// ---------- FUNÇÕES AUXILIARES ----------
+// ==========================================
+// COMUNICAÇÃO COM O FLASK
+// ==========================================
 
-// Atalho para encontrar elementos HTML pelo ID
-const $ = (id) => document.getElementById(id);
+async function requisicao(url, metodo = "GET", dados = null) {
+
+    const configuracao = {
+        method: metodo,
+        headers: {}
+    };
+
+    if (dados !== null) {
+        configuracao.headers["Content-Type"] = "application/json";
+        configuracao.body = JSON.stringify(dados);
+    }
+
+    const resposta = await fetch(url, configuracao);
+
+    let resultado;
+
+    try {
+        resultado = await resposta.json();
+    } catch {
+        throw new Error("O servidor retornou uma resposta inválida.");
+    }
+
+    if (!resposta.ok) {
+        throw new Error(resultado.erro || "Ocorreu um erro.");
+    }
+
+    return resultado;
+}
 
 
-// Mostra uma tela e esconde as outras
+// ==========================================
+// FUNÇÕES AUXILIARES
+// ==========================================
+
 function mostrar(id) {
+
     document.querySelectorAll("main section").forEach((secao) => {
         secao.hidden = secao.id !== id;
     });
 }
 
 
-// Cria elementos HTML pelo JavaScript
 function criar(tag, texto, classe) {
+
     const elemento = document.createElement(tag);
 
-    // Coloca o texto dentro do elemento
     elemento.textContent = texto;
 
-    // Adiciona uma classe CSS, caso ela seja informada
     if (classe) {
         elemento.className = classe;
     }
 
-    // Retorna o elemento criado
     return elemento;
 }
 
 
-// Formata os valores para o padrão de moeda brasileira
 function preco(valor) {
-    return "R$ " + valor.toFixed(2).replace(".", ",");
+
+    return Number(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
 }
 
 
-// Verifica se o restaurante está aberto no horário atual
-function estaAberto(restaurante) {
-    const hora = new Date().getHours();
-
-    // Compara a hora atual com o horário de funcionamento
-    return hora >= restaurante.abre &&
-           hora < restaurante.fecha;
-}
-
-
-// Cria imagens pelo JavaScript
 function criarImagem(url, descricao, classe) {
+
     const imagem = document.createElement("img");
 
-    // Define o endereço da imagem
     imagem.src = url;
-
-    // Define um texto alternativo para acessibilidade
     imagem.alt = descricao;
-
-    // Adiciona a classe CSS da imagem
     imagem.className = classe;
-
-    // Carrega a imagem somente quando necessário
     imagem.loading = "lazy";
 
-    // Esconde a imagem caso o endereço esteja quebrado
     imagem.onerror = () => {
         imagem.style.display = "none";
     };
@@ -220,201 +257,350 @@ function criarImagem(url, descricao, classe) {
 }
 
 
-// ---------- RELÓGIO ----------
+function estaAberto(restaurante) {
 
-// Atualiza o relógio que aparece no cabeçalho
+    return restaurante.aberto;
+}
+
+
+function mostrarErro(mensagem) {
+
+    const campo = $("erroNome");
+
+    if (campo) {
+        campo.textContent = mensagem;
+    } else {
+        alert(mensagem);
+    }
+}
+
+
+// ==========================================
+// RELÓGIO
+// ==========================================
+
 function atualizarRelogio() {
+
+    if (!$("relogio")) return;
+
     $("relogio").textContent =
         new Date().toLocaleTimeString("pt-BR");
 }
 
-// Mostra o horário assim que o site é iniciado
 atualizarRelogio();
 
-// Atualiza o relógio a cada segundo
 setInterval(atualizarRelogio, 1000);
 
 
-// ---------- CRIAR CONTA ----------
+// ==========================================
+// LOGIN E CADASTRO
+// ==========================================
 
-// Cadastra o usuário usando o nome informado
-function criarConta() {
-    // Pega o nome e remove espaços extras
-    const valor = $("nome").value.trim();
+function mostrarCadastro() {
 
-    // Verifica se foram digitadas somente letras e espaços
-    if (!/^[A-Za-zÀ-ÿ ]+$/.test(valor)) {
-        $("erroNome").textContent = "Utilize apenas letras.";
+    $("formLogin").hidden = true;
+    $("formCadastro").hidden = false;
+
+    $("tituloConta").textContent = "Crie sua conta";
+
+    $("descricaoConta").textContent =
+        "Preencha seus dados para começar.";
+
+    $("erroNome").textContent = "";
+}
+
+
+function mostrarLogin() {
+
+    $("formCadastro").hidden = true;
+    $("formLogin").hidden = false;
+
+    $("tituloConta").textContent =
+        "Bem-vindo ao NovaTech!";
+
+    $("descricaoConta").textContent =
+        "Entre na sua conta para continuar.";
+
+    $("erroNome").textContent = "";
+}
+
+
+// CADASTRAR CONTA
+
+async function criarConta() {
+
+    const valorNome = $("nome").value.trim();
+
+    const telefone = $("telefoneCadastro").value.trim();
+
+    const senha = $("senhaCadastro").value;
+
+    if (!/^[A-Za-zÀ-ÿ ]+$/.test(valorNome)) {
+
+        mostrarErro("Digite um nome válido, usando apenas letras.");
+
         return;
     }
 
-    // Limpa a mensagem de erro
-    $("erroNome").textContent = "";
+    if (!/^\d{10,11}$/.test(telefone)) {
 
-    // Guarda o nome do usuário
-    nome = valor;
+        mostrarErro("Digite um telefone válido com DDD.");
 
-    // Cria uma conta caso ela ainda não exista
-    if (!(nome in contas)) {
-        contas[nome] = "";
+        return;
     }
 
-    // Mostra o menu de navegação
-    $("menu").hidden = false;
+    if (senha.length < 6) {
 
-    // Se já existe um produto escolhido,
-    // continua o processo de fazer o pedido
-    if (itemAtual && restAtual) {
-        abrirTelaEndereco("pedido");
-    } else {
+        mostrarErro("A senha precisa ter pelo menos 6 caracteres.");
+
+        return;
+    }
+
+    try {
+
+        const dados = await requisicao(
+            "/api/cadastro",
+            "POST",
+            {
+                nome: valorNome,
+                telefone: telefone,
+                senha: senha
+            }
+        );
+
+        nome = dados.nome;
+
+        $("menu").hidden = false;
+
+        await carregarRestaurantes();
+
         listarRestaurantes();
+
+    } catch (erro) {
+
+        mostrarErro(erro.message);
     }
 }
 
 
-// Desconecta o usuário da conta
-function sair() {
+// ENTRAR NA CONTA
+
+async function entrarConta() {
+
+    const telefone = $("telefoneLogin").value.trim();
+
+    const senha = $("senhaLogin").value;
+
+    if (!telefone || !senha) {
+
+        mostrarErro("Preencha telefone e senha.");
+
+        return;
+    }
+
+    try {
+
+        const dados = await requisicao(
+            "/api/login",
+            "POST",
+            {
+                telefone: telefone,
+                senha: senha
+            }
+        );
+
+        nome = dados.nome;
+
+        $("menu").hidden = false;
+
+        await carregarRestaurantes();
+
+        listarRestaurantes();
+
+    } catch (erro) {
+
+        mostrarErro(erro.message);
+    }
+}
+
+
+// SAIR DA CONTA
+
+async function sair() {
+
+    try {
+
+        await requisicao("/api/logout", "POST");
+
+    } catch (erro) {
+
+        console.error(erro);
+    }
+
     nome = "";
+    restAtual = null;
     itemAtual = null;
+    enderecoAtual = null;
 
-    // Limpa o campo de nome
-    $("nome").value = "";
+    carrinho = [];
+    restauranteCarrinho = null;
 
-    // Esconde o menu
+    atualizarContadorCarrinho();
+
     $("menu").hidden = true;
 
-    // Volta para a tela de cadastro
+    $("telefoneLogin").value = "";
+    $("senhaLogin").value = "";
+
+    $("nome").value = "";
+    $("telefoneCadastro").value = "";
+    $("senhaCadastro").value = "";
+
     mostrar("conta");
+
+    mostrarLogin();
 }
 
 
-// ---------- RESTAURANTES ----------
+// ==========================================
+// RESTAURANTES
+// ==========================================
 
-// Exibe a lista de restaurantes
-function listarRestaurantes() {
-    // Limpa possíveis mensagens de aviso
+async function carregarRestaurantes() {
+
+    try {
+
+        restaurantes = await requisicao("/api/restaurantes");
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        alert("Não foi possível carregar os restaurantes.");
+    }
+}
+
+
+async function listarRestaurantes() {
+
     $("avisoRest").textContent = "";
 
-    // Limpa o campo de pesquisa
     $("busca").value = "";
 
-    // Mostra todos os restaurantes
+    await carregarRestaurantes();
+
     renderizarRestaurantes("");
 
-    // Abre a tela de restaurantes
     mostrar("restaurantes");
 }
 
 
-// Cria os cartões dos restaurantes na página
 function renderizarRestaurantes(pesquisa) {
+
     const lista = $("listaRest");
 
-    // Limpa os cartões anteriores
     lista.innerHTML = "";
 
-    // Percorre todos os restaurantes cadastrados
-    for (const [nomeRest, restaurante] of Object.entries(restaurantes)) {
+    const termo = pesquisa.toLowerCase();
 
-        // Verifica se o nome do restaurante combina com a pesquisa
-        const combinaNome = nomeRest.toLowerCase().includes(pesquisa);
+    restaurantes.forEach((restaurante) => {
 
-        // Verifica se algum produto combina com a pesquisa
-        const combinaItem = restaurante.itens.some((item) =>
-            item.nome.toLowerCase().includes(pesquisa)
-        );
+        const combinaNome =
+            restaurante.nome.toLowerCase().includes(termo);
 
-        // Pula o restaurante se não houver correspondência
-        if (!combinaNome && !combinaItem) {
-            continue;
-        }
+        if (!combinaNome) return;
 
-        // Verifica se o restaurante está aberto
         const aberto = estaAberto(restaurante);
 
-        // Cria o botão que representa o restaurante
         const botao = document.createElement("button");
+
         botao.className = "cartao cartao-restaurante";
         botao.type = "button";
 
-        // Cria a imagem do restaurante
         const imagem = criarImagem(
-            restaurante.foto,
-            "Foto de " + nomeRest,
+            imagensRestaurantes[restaurante.nome] || "",
+            "Foto de " + restaurante.nome,
             "imagem-cartao-restaurante"
         );
 
-        // Cria a área que contém as informações
         const informacoes = document.createElement("div");
+
         informacoes.className = "informacoes-cartao";
 
-        // Adiciona nome, situação e horário de funcionamento
         informacoes.append(
-            criar("span", nomeRest, "cartao-nome"),
+            criar("span", restaurante.nome, "cartao-nome"),
+
             criar(
                 "span",
                 aberto ? "ABERTO" : "FECHADO",
                 aberto ? "selo aberto" : "selo fechado"
             ),
+
             criar(
                 "small",
-                `Funcionamento: ${restaurante.abre}h às ${restaurante.fecha}h`
+                `Funcionamento: ${restaurante.abertura} às ${restaurante.fechamento}`
             )
         );
 
-        // Coloca a imagem e as informações dentro do botão
         botao.append(imagem, informacoes);
 
-        // Abre o cardápio quando o cartão é clicado
-        botao.onclick = () => abrirCardapio(nomeRest);
+        botao.onclick = () => abrirCardapio(restaurante);
 
-        // Adiciona o cartão à lista
         lista.append(botao);
-    }
+    });
 
-    // Mostra uma mensagem caso nenhum resultado seja encontrado
     if (!lista.children.length) {
+
         lista.append(
-            criar("p", "Nenhum restaurante ou comida encontrado.", "vazio")
+            criar(
+                "p",
+                "Nenhum restaurante encontrado.",
+                "vazio"
+            )
         );
     }
 }
 
 
-// ---------- CARDÁPIO ----------
+// ==========================================
+// CARDÁPIO
+// ==========================================
 
-// Prepara a foto e a descrição do restaurante selecionado
 function prepararCabecalhoCardapio(restaurante) {
-    const cabecalho = document.querySelector(".cabecalho-cardapio");
 
-    // Encerra a função se o cabeçalho não existir
+    const cabecalho =
+        document.querySelector(".cabecalho-cardapio");
+
     if (!cabecalho) return;
 
-    // Procura a imagem do restaurante pelo ID
     let imagem = $("imagemRestaurante");
 
-    // Cria a imagem caso ela ainda não exista no HTML
     if (!imagem) {
+
         imagem = document.createElement("img");
+
         imagem.id = "imagemRestaurante";
+
         imagem.className = "imagem-restaurante";
+
         cabecalho.prepend(imagem);
     }
 
-    // Define a foto e o texto alternativo
-    imagem.src = restaurante.foto;
-    imagem.alt = "Foto do restaurante " + restAtual;
+    imagem.src =
+        imagensRestaurantes[restaurante.nome] || "";
 
-    // Esconde a imagem caso ela não carregue
+    imagem.alt = "Foto do restaurante " + restaurante.nome;
+
+    imagem.style.display = "";
+
     imagem.onerror = () => {
         imagem.style.display = "none";
     };
 
-    // Procura o campo de descrição
     let descricao = $("descricaoCardapio");
 
-    // Tenta encontrar um parágrafo caso o ID não exista
     if (!descricao) {
+
         descricao = cabecalho.querySelector("p");
 
         if (descricao) {
@@ -422,383 +608,995 @@ function prepararCabecalhoCardapio(restaurante) {
         }
     }
 
-    // Atualiza a descrição do restaurante
     if (descricao) {
-        descricao.textContent = restaurante.descricao;
+        descricao.textContent = restaurante.descricao || "";
     }
 }
 
 
-// Abre o cardápio do restaurante selecionado
-function abrirCardapio(nomeRest) {
-    // Busca os dados do restaurante pelo nome
-    const restaurante = restaurantes[nomeRest];
+async function abrirCardapio(restaurante) {
 
-    // Encerra se o restaurante não existir
-    if (!restaurante) return;
+    restAtual = restaurante;
 
-    // Guarda o restaurante selecionado
-    restAtual = nomeRest;
+    $("tituloCardapio").textContent = restaurante.nome;
 
-    // Atualiza o título do cardápio
-    $("tituloCardapio").textContent = nomeRest;
-
-    // Atualiza a foto e a descrição do cabeçalho
     prepararCabecalhoCardapio(restaurante);
 
-    // Encontra a lista de produtos
     const lista = $("listaItens");
 
-    // Limpa os produtos anteriores
     lista.innerHTML = "";
 
-    // Verifica se o restaurante está aberto
     const aberto = estaAberto(restaurante);
 
-    // Mostra um aviso caso esteja fechado
     if (!aberto) {
+
         lista.append(
             criar(
                 "p",
-                `Restaurante fechado. Funcionamento: ${restaurante.abre}h às ${restaurante.fecha}h.`,
+                `Restaurante fechado. Funcionamento: ${restaurante.abertura} às ${restaurante.fechamento}.`,
                 "aviso-fechado"
             )
         );
     }
 
-    // Percorre e mostra somente os produtos deste restaurante
-    restaurante.itens.forEach((item) => {
+    try {
 
-        // Cria um botão para cada produto
-        const botao = document.createElement("button");
-
-        botao.className = "cartao cartao-comida";
-        botao.type = "button";
-
-        // Cria a imagem do produto
-        const imagem = criarImagem(
-            item.foto,
-            "Foto de " + item.nome,
-            "imagem-comida"
+        const itens = await requisicao(
+            `/api/restaurantes/${restaurante.id}/produtos`
         );
 
-        // Cria a área das informações do produto
-        const informacoes = document.createElement("div");
-        informacoes.className = "informacoes-cartao";
+        if (!itens.length) {
 
-        // Adiciona nome e preço do produto
-        informacoes.append(
-            criar("span", item.nome, "cartao-nome"),
-            criar("span", preco(item.preco), "preco")
-        );
+            lista.append(
+                criar("p", "Nenhum produto cadastrado.", "vazio")
+            );
 
-        // Coloca a imagem e as informações no botão
-        botao.append(imagem, informacoes);
+            mostrar("cardapio");
 
-        // Desativa a compra se o restaurante estiver fechado
-        if (!aberto) {
-            botao.disabled = true;
-        } else {
-            // Seleciona o produto quando o botão é clicado
-            botao.onclick = () => escolherItem(item);
+            return;
         }
 
-        // Adiciona o produto ao cardápio
-        lista.append(botao);
-    });
+        itens.forEach((item) => {
 
-    // Abre a tela do cardápio
+            const cartao = document.createElement("div");
+
+            cartao.className = "cartao cartao-comida";
+
+            const imagem = criarImagem(
+                imagensProdutos[item.nome] || "",
+                "Foto de " + item.nome,
+                "imagem-comida"
+            );
+
+            const informacoes = document.createElement("div");
+
+            informacoes.className = "informacoes-cartao";
+
+            informacoes.append(
+                criar("span", item.nome, "cartao-nome"),
+
+                criar(
+                    "span",
+                    item.descricao || "",
+                    "descricao-produto"
+                ),
+
+                criar("span", preco(item.preco), "preco")
+            );
+
+            const botao = criar(
+                "button",
+                "Adicionar ao carrinho",
+                "principal"
+            );
+
+            botao.type = "button";
+            botao.disabled = !aberto;
+
+            botao.onclick = () => adicionarAoCarrinho(item);
+
+            cartao.append(imagem, informacoes, botao);
+
+            lista.append(cartao);
+        });
+
+    } catch (erro) {
+
+        lista.append(
+            criar("p", erro.message, "vazio")
+        );
+    }
+
+    atualizarContadorCarrinho();
+
     mostrar("cardapio");
 }
 
 
-// ---------- ENDEREÇO ----------
+// ==========================================
+// SELEÇÃO DE PRODUTO
+// ==========================================
 
-// Abre a tela para cadastrar ou editar o endereço
-function abrirTelaEndereco(modo) {
-    // Guarda o tipo de operação
-    modoEndereco = modo;
+// Mantida para compatibilidade com chamadas antigas.
+// Agora selecionar um produto significa adicioná-lo ao carrinho.
 
-    // Limpa os campos do endereço
-    ["rua", "numero", "bairro"].forEach((campo) => {
-        $(campo).value = "";
-    });
+function escolherItem(item) {
 
-    // Limpa mensagens de erro anteriores
-    $("erroEndereco").textContent = "";
-
-    // Configura a tela quando o objetivo é fazer um pedido
-    if (modo === "pedido") {
-        $("itemEscolhido").textContent =
-            `${itemAtual.nome} (${restAtual}) - ${preco(itemAtual.preco)}`;
-
-        $("btnEndereco").textContent = "Fazer pedido";
-
-    } else {
-        // Configura a tela quando o objetivo é editar o endereço
-        $("itemEscolhido").textContent = "";
-        $("btnEndereco").textContent = "Salvar endereço";
-    }
-
-    // Mostra a tela de endereço
-    mostrar("endereco");
+    adicionarAoCarrinho(item);
 }
 
 
-// Guarda o produto escolhido pelo cliente
-function escolherItem(item) {
-    itemAtual = item;
+// ==========================================
+// CARRINHO DE COMPRAS
+// ==========================================
 
-    // Se não houver usuário conectado, pede o cadastro
+function atualizarContadorCarrinho() {
+
+    const quantidade = carrinho.reduce(
+        (soma, item) => soma + item.quantidade,
+        0
+    );
+
+    if ($("contadorCarrinho")) {
+        $("contadorCarrinho").textContent = quantidade;
+    }
+
+    if ($("contadorCardapio")) {
+        $("contadorCardapio").textContent = quantidade;
+    }
+}
+
+
+function calcularTotalCarrinho() {
+
+    return carrinho.reduce(
+        (total, item) => total + item.preco * item.quantidade,
+        0
+    );
+}
+
+
+function adicionarAoCarrinho(item) {
+
     if (!nome) {
+
         mostrar("conta");
+
+        mostrarLogin();
+
         return;
     }
 
-    // Abre a tela para informar o endereço
+    if (!restAtual || !estaAberto(restAtual)) {
+
+        alert("Este restaurante está fechado.");
+
+        return;
+    }
+
+    if (!item || !item.id || !Number.isFinite(Number(item.preco))) {
+
+        alert("Não foi possível adicionar este produto.");
+
+        return;
+    }
+
+    // Impede misturar produtos de restaurantes diferentes.
+
+    if (
+        restauranteCarrinho &&
+        Number(restauranteCarrinho.id) !== Number(restAtual.id)
+    ) {
+
+        alert(
+            "Seu carrinho já possui produtos de outro restaurante. " +
+            "Finalize ou esvazie o carrinho antes de trocar."
+        );
+
+        return;
+    }
+
+    restauranteCarrinho = restAtual;
+
+    const existente = carrinho.find(
+        produto => Number(produto.id) === Number(item.id)
+    );
+
+    if (existente) {
+
+        existente.quantidade++;
+
+    } else {
+
+        carrinho.push({
+            id: item.id,
+            nome: item.nome,
+            preco: Number(item.preco),
+            quantidade: 1
+        });
+    }
+
+    atualizarContadorCarrinho();
+
+    alert(item.nome + " adicionado ao carrinho!");
+}
+
+
+function alterarQuantidade(id, variacao) {
+
+    const item = carrinho.find(
+        produto => Number(produto.id) === Number(id)
+    );
+
+    if (!item) return;
+
+    item.quantidade += variacao;
+
+    if (item.quantidade <= 0) {
+
+        carrinho = carrinho.filter(
+            produto => Number(produto.id) !== Number(id)
+        );
+    }
+
+    if (carrinho.length === 0) {
+        restauranteCarrinho = null;
+    }
+
+    atualizarContadorCarrinho();
+
+    renderizarCarrinho();
+}
+
+
+function removerDoCarrinho(id) {
+
+    carrinho = carrinho.filter(
+        produto => Number(produto.id) !== Number(id)
+    );
+
+    if (carrinho.length === 0) {
+        restauranteCarrinho = null;
+    }
+
+    atualizarContadorCarrinho();
+
+    renderizarCarrinho();
+}
+
+
+function renderizarCarrinho() {
+
+    const lista = $("listaCarrinho");
+
+    if (!lista) return;
+
+    lista.innerHTML = "";
+
+    if ($("nomeRestauranteCarrinho")) {
+
+        $("nomeRestauranteCarrinho").textContent =
+            restauranteCarrinho
+                ? "Restaurante: " + restauranteCarrinho.nome
+                : "Seu carrinho está vazio.";
+    }
+
+    if (carrinho.length === 0) {
+
+        lista.append(
+            criar("p", "Adicione produtos para começar.", "vazio")
+        );
+
+        $("totalCarrinho").textContent =
+            "Total: " + preco(0);
+
+        $("btnFinalizarCarrinho").disabled = true;
+
+        return;
+    }
+
+    $("btnFinalizarCarrinho").disabled = false;
+
+    carrinho.forEach(item => {
+
+        const cartao = document.createElement("div");
+
+        cartao.className = "cartao cartao-carrinho";
+
+        const informacoes = document.createElement("div");
+
+        informacoes.className = "informacoes-cartao";
+
+        informacoes.append(
+            criar("strong", item.nome),
+
+            criar("p", preco(item.preco) + " cada"),
+
+            criar(
+                "p",
+                "Subtotal: " + preco(item.preco * item.quantidade)
+            )
+        );
+
+        const controles = document.createElement("div");
+
+        controles.className = "controles-quantidade";
+
+        const diminuir = criar("button", "−");
+
+        diminuir.type = "button";
+
+        diminuir.onclick = () =>
+            alterarQuantidade(item.id, -1);
+
+        const quantidade = criar(
+            "span",
+            String(item.quantidade)
+        );
+
+        const aumentar = criar("button", "+");
+
+        aumentar.type = "button";
+
+        aumentar.onclick = () =>
+            alterarQuantidade(item.id, 1);
+
+        const remover = criar(
+            "button",
+            "Remover",
+            "perigo"
+        );
+
+        remover.type = "button";
+
+        remover.onclick = () =>
+            removerDoCarrinho(item.id);
+
+        controles.append(
+            diminuir,
+            quantidade,
+            aumentar,
+            remover
+        );
+
+        cartao.append(informacoes, controles);
+
+        lista.append(cartao);
+    });
+
+    $("totalCarrinho").textContent =
+        "Total: " + preco(calcularTotalCarrinho());
+}
+
+
+function abrirCarrinho() {
+
+    if (!nome) {
+
+        mostrar("conta");
+
+        mostrarLogin();
+
+        return;
+    }
+
+    renderizarCarrinho();
+
+    mostrar("carrinho");
+}
+
+
+function voltarCardapio() {
+
+    if (restAtual) {
+
+        mostrar("cardapio");
+
+    } else {
+
+        listarRestaurantes();
+    }
+}
+
+
+function voltarCarrinho() {
+
+    renderizarCarrinho();
+
+    mostrar("carrinho");
+}
+
+
+function irParaEndereco() {
+
+    if (!carrinho.length || !restauranteCarrinho) {
+
+        alert("Seu carrinho está vazio.");
+
+        return;
+    }
+
     abrirTelaEndereco("pedido");
 }
 
 
-// Abre a tela para editar o endereço cadastrado
+// ==========================================
+// ENDEREÇO
+// ==========================================
+
+async function abrirTelaEndereco(modo) {
+
+    modoEndereco = modo;
+
+    $("rua").value = "";
+    $("numero").value = "";
+    $("bairro").value = "";
+
+    $("erroEndereco").textContent = "";
+
+    if (modo === "pedido") {
+
+        if (!carrinho.length || !restauranteCarrinho) {
+
+            alert("Seu carrinho está vazio.");
+
+            return;
+        }
+
+        $("itemEscolhido").textContent =
+            carrinho.map(item =>
+                `${item.quantidade}x ${item.nome}`
+            ).join(", ") +
+            " | Total: " + preco(calcularTotalCarrinho());
+
+        $("btnEndereco").textContent = "Finalizar pedido";
+
+    } else {
+
+        $("itemEscolhido").textContent = "";
+
+        $("btnEndereco").textContent = "Salvar endereço";
+
+        try {
+
+            const enderecos = await requisicao("/api/enderecos");
+
+            if (enderecos.length) {
+
+                enderecoAtual = enderecos[0];
+
+                $("rua").value = enderecoAtual.rua;
+                $("numero").value = enderecoAtual.numero;
+                $("bairro").value = enderecoAtual.bairro;
+            }
+
+        } catch (erro) {
+
+            $("erroEndereco").textContent = erro.message;
+        }
+    }
+
+    mostrar("endereco");
+}
+
+
 function editarEndereco() {
+
     abrirTelaEndereco("editar");
 }
 
 
-// Confirma o endereço e cria o pedido
-function confirmarEndereco() {
+// ==========================================
+// CONFIRMAR ENDEREÇO E PEDIDO
+// ==========================================
 
-    // Pega os valores digitados pelo cliente
+async function confirmarEndereco() {
+
     const rua = $("rua").value.trim();
+
     const numero = $("numero").value.trim();
+
     const bairro = $("bairro").value.trim();
 
-    // Verifica se todos os campos foram preenchidos
     if (!rua || !numero || !bairro) {
+
         $("erroEndereco").textContent =
             "Preencha rua, número e bairro.";
+
         return;
     }
 
-    // Verifica se o número possui somente algarismos
     if (!/^\d+$/.test(numero)) {
+
         $("erroEndereco").textContent =
             "Utilize apenas números no campo número.";
+
         return;
     }
 
-    // Salva o endereço na conta do usuário
-    contas[nome] = `${rua}, ${numero} - ${bairro}`;
+    // EDIÇÃO DO ENDEREÇO
 
-    // Se for apenas uma edição, volta para os pedidos
     if (modoEndereco === "editar") {
-        abrirPedidos();
+
+        try {
+
+            if (!enderecoAtual) {
+
+                await requisicao(
+                    "/api/enderecos",
+                    "POST",
+                    {
+                        rua: rua,
+                        numero: numero,
+                        bairro: bairro
+                    }
+                );
+
+            } else {
+
+                await requisicao(
+                    `/api/enderecos/${enderecoAtual.id}`,
+                    "PUT",
+                    {
+                        rua: rua,
+                        numero: numero,
+                        bairro: bairro
+                    }
+                );
+            }
+
+            await abrirPedidos();
+
+        } catch (erro) {
+
+            $("erroEndereco").textContent = erro.message;
+        }
+
         return;
     }
 
-    // Cria um novo pedido com os dados do cliente
-    pedidos[codigo] = {
-        cliente: nome,
-        item: itemAtual.nome,
-        rest: restAtual,
-        preco: itemAtual.preco,
-        endereco: contas[nome],
-        status: STATUS[0]
-    };
+    // CRIAÇÃO DO PEDIDO COM VÁRIOS PRODUTOS
 
-    // Encontra a área do resumo do pedido
-    const caixa = $("textoResumo");
+    if (!carrinho.length || !restauranteCarrinho) {
 
-    // Limpa o resumo anterior
-    caixa.innerHTML = "";
+        $("erroEndereco").textContent =
+            "Seu carrinho está vazio.";
 
-    // Mostra as informações do pedido criado
-    caixa.append(
-        criar("p", `Código: #${codigo}`, "codigo"),
-        criar("p", `Restaurante: ${restAtual}`),
-        criar("p", `Comida: ${itemAtual.nome}`),
-        criar("p", `Valor: ${preco(itemAtual.preco)}`),
-        criar("p", `Entregar em: ${contas[nome]}`),
-        criar("p", `Status: ${STATUS[0]}`)
-    );
+        return;
+    }
 
-    // Aumenta o código para o próximo pedido
-    codigo++;
+    const botao = $("btnEndereco");
 
-    // Mostra a tela de resumo
-    mostrar("resumo");
+    botao.disabled = true;
+
+    botao.textContent = "Finalizando...";
+
+    try {
+
+        const dados = await requisicao(
+            "/api/pedidos",
+            "POST",
+            {
+                restaurante_id: restauranteCarrinho.id,
+
+                itens: carrinho.map(item => ({
+                    produto_id: item.id,
+                    quantidade: item.quantidade
+                })),
+
+                rua: rua,
+                numero: numero,
+                bairro: bairro
+            }
+        );
+
+        const caixa = $("textoResumo");
+
+        caixa.innerHTML = "";
+
+        caixa.append(
+            criar(
+                "p",
+                `Código: #${dados.pedido_id}`,
+                "codigo"
+            ),
+
+            criar(
+                "p",
+                `Restaurante: ${restauranteCarrinho.nome}`
+            )
+        );
+
+        dados.itens.forEach(item => {
+
+            caixa.append(
+                criar(
+                    "p",
+                    `${item.quantidade}x ${item.nome} - ${preco(item.subtotal)}`
+                )
+            );
+        });
+
+        caixa.append(
+            criar(
+                "h3",
+                `Total: ${preco(dados.total)}`
+            ),
+
+            criar(
+                "p",
+                `Entregar em: ${rua}, ${numero} - ${bairro}`
+            ),
+
+            criar(
+                "p",
+                `Status: ${dados.status}`
+            )
+        );
+
+        // Limpa o carrinho somente depois do sucesso.
+
+        carrinho = [];
+
+        restauranteCarrinho = null;
+
+        itemAtual = null;
+
+        atualizarContadorCarrinho();
+
+        mostrar("resumo");
+
+    } catch (erro) {
+
+        $("erroEndereco").textContent = erro.message;
+
+    } finally {
+
+        botao.disabled = false;
+
+        botao.textContent = "Finalizar pedido";
+    }
 }
 
 
-// ---------- PEDIDOS ----------
+// ==========================================
+// PEDIDOS DO CLIENTE
+// ==========================================
 
-// Mostra os pedidos realizados pelo usuário conectado
-function abrirPedidos() {
+async function abrirPedidos() {
 
-    // Verifica se existe um usuário conectado
     if (!nome) {
+
         mostrar("conta");
+
+        mostrarLogin();
+
         return;
     }
 
-    // Mostra o nome do usuário
     $("contaNome").textContent = `Nome: ${nome}`;
 
-    // Mostra o endereço cadastrado
-    $("contaEndereco").textContent =
-        `Endereço: ${contas[nome] || "Nenhum ainda"}`;
-
-    // Encontra a área onde os pedidos serão exibidos
     const lista = $("listaPedidos");
 
-    // Limpa a lista anterior
     lista.innerHTML = "";
 
-    // Controla se o usuário possui algum pedido
-    let achou = false;
+    try {
 
-    // Percorre todos os pedidos cadastrados
-    for (const [cod, pedido] of Object.entries(pedidos)) {
+        const enderecos = await requisicao("/api/enderecos");
 
-        // Ignora pedidos que pertencem a outros usuários
-        if (pedido.cliente !== nome) continue;
+        enderecoAtual = enderecos.length ? enderecos[0] : null;
 
-        achou = true;
+        if (enderecoAtual) {
 
-        // Cria a caixa que representa o pedido
-        const linha = document.createElement("div");
-        linha.className = "cartao fixo";
+            $("contaEndereco").textContent =
+                `Endereço: ${enderecoAtual.rua}, ${enderecoAtual.numero} - ${enderecoAtual.bairro}`;
 
-        // Cria a área das informações do pedido
-        const info = document.createElement("div");
+        } else {
 
-        // Adiciona código, produto, restaurante, preço e status
-        info.append(
-            criar("span", `#${cod} - ${pedido.item}`, "cartao-nome"),
-            criar("small", pedido.rest),
-            criar("small", preco(pedido.preco)),
-            criar(
-                "span",
-                pedido.status,
-                "status s" + STATUS.indexOf(pedido.status)
-            )
-        );
-
-        // Coloca as informações dentro da caixa do pedido
-        linha.append(info);
-
-        // Permite cancelar somente pedidos em preparação
-        if (pedido.status === STATUS[0]) {
-
-            // Cria o botão de cancelamento
-            const cancelar = criar(
-                "button",
-                "Cancelar pedido",
-                "perigo"
-            );
-
-            // Chama a função de cancelamento ao clicar
-            cancelar.onclick = () => cancelarPedido(cod);
-
-            linha.append(cancelar);
+            $("contaEndereco").textContent =
+                "Endereço: Nenhum cadastrado";
         }
 
-        // Adiciona o pedido à lista
-        lista.append(linha);
-    }
+        pedidos = await requisicao("/api/pedidos");
 
-    // Mostra uma mensagem caso não existam pedidos
-    if (!achou) {
+        // Agrupa os itens que pertencem ao mesmo pedido.
+
+        const agrupados = {};
+
+        pedidos.forEach(pedido => {
+
+            if (!agrupados[pedido.id]) {
+
+                agrupados[pedido.id] = {
+                    id: pedido.id,
+                    restaurante: pedido.restaurante,
+                    status: pedido.status,
+                    data: pedido.data_pedido,
+                    rua: pedido.rua,
+                    numero: pedido.numero,
+                    bairro: pedido.bairro,
+                    itens: [],
+                    total: 0
+                };
+            }
+
+            // Compatibilidade com resposta que já vem agrupada.
+
+            if (Array.isArray(pedido.itens)) {
+
+                agrupados[pedido.id].itens =
+                    pedido.itens.map(item => ({
+                        produto: item.produto || item.nome,
+                        quantidade: Number(item.quantidade),
+                        total: Number(
+                            item.total ??
+                            (Number(item.preco_unitario) * Number(item.quantidade))
+                        )
+                    }));
+
+                agrupados[pedido.id].total =
+                    Number(pedido.total);
+
+            } else {
+
+                const quantidade = Number(pedido.quantidade || 1);
+
+                const totalItem = Number(
+                    pedido.total ??
+                    (Number(pedido.preco_unitario) * quantidade)
+                );
+
+                agrupados[pedido.id].itens.push({
+                    produto: pedido.produto || pedido.nome_produto,
+                    quantidade: quantidade,
+                    total: totalItem
+                });
+
+                agrupados[pedido.id].total += totalItem;
+            }
+        });
+
+        const pedidosAgrupados = Object.values(agrupados);
+
+        if (!pedidosAgrupados.length) {
+
+            lista.append(
+                criar(
+                    "p",
+                    "Nenhum pedido ainda. Escolha um restaurante para começar.",
+                    "vazio"
+                )
+            );
+
+        } else {
+
+            pedidosAgrupados.forEach(pedido => {
+
+                const cartao = document.createElement("div");
+
+                cartao.className = "cartao fixo";
+
+                cartao.append(
+                    criar(
+                        "span",
+                        `Pedido #${pedido.id}`,
+                        "cartao-nome"
+                    ),
+
+                    criar(
+                        "small",
+                        pedido.restaurante
+                    ),
+
+                    criar(
+                        "span",
+                        pedido.status,
+                        "status s" + STATUS.indexOf(pedido.status)
+                    )
+                );
+
+                cartao.append(
+                    criar("strong", "Produtos:")
+                );
+
+                pedido.itens.forEach(item => {
+
+                    cartao.append(
+                        criar(
+                            "p",
+                            `${item.quantidade}x ${item.produto} - ${preco(item.total)}`
+                        )
+                    );
+                });
+
+                cartao.append(
+                    criar(
+                        "h3",
+                        `Total: ${preco(pedido.total)}`
+                    )
+                );
+
+                if (pedido.status === STATUS[0]) {
+
+                    const cancelar = criar(
+                        "button",
+                        "Cancelar pedido",
+                        "perigo"
+                    );
+
+                    cancelar.onclick = () =>
+                        cancelarPedido(pedido.id);
+
+                    cartao.append(cancelar);
+                }
+
+                lista.append(cartao);
+            });
+        }
+
+    } catch (erro) {
+
         lista.append(
-            criar(
-                "p",
-                "Nenhum pedido ainda. Escolha um restaurante para começar.",
-                "vazio"
-            )
+            criar("p", erro.message, "vazio")
         );
     }
 
-    // Abre a tela de pedidos
     mostrar("pedidos");
 }
 
 
-// Cancela um pedido que ainda está em preparação
-function cancelarPedido(cod) {
+// ==========================================
+// CANCELAR PEDIDO
+// ==========================================
 
-    // Confere se o pedido existe, pertence ao usuário
-    // e ainda está no primeiro status
-    if (
-        pedidos[cod] &&
-        pedidos[cod].cliente === nome &&
-        pedidos[cod].status === STATUS[0]
-    ) {
-        // Remove o pedido da lista
-        delete pedidos[cod];
+async function cancelarPedido(id) {
+
+    const confirmar = window.confirm(
+        `Deseja cancelar o pedido #${id}?`
+    );
+
+    if (!confirmar) return;
+
+    try {
+
+        await requisicao(
+            `/api/pedidos/${id}/cancelar`,
+            "POST"
+        );
+
+        await abrirPedidos();
+
+    } catch (erro) {
+
+        alert(erro.message);
     }
-
-    // Atualiza a tela de pedidos
-    abrirPedidos();
 }
 
 
-// ---------- ADMINISTRAÇÃO ----------
+// ==========================================
+// ADMINISTRAÇÃO
+// ==========================================
 
-// Cria um botão para cada status disponível
-STATUS.forEach((status, indice) => {
+function configurarAdministracao() {
 
-    // Cria o botão com o número e o nome do status
-    const botao = criar("button", `${indice + 1} - ${status}`);
+    if (!$("botoesStatus")) return;
 
-    // Define o que acontece quando o botão é clicado
-    botao.onclick = () => {
+    $("botoesStatus").innerHTML = "";
 
-        // Pega o código informado pelo administrador
-        const cod = $("codigoDono").value.trim();
+    STATUS.forEach((status, indice) => {
 
-        // Verifica se o código existe na lista de pedidos
-        if (cod in pedidos) {
+        const botao = criar(
+            "button",
+            `${indice + 1} - ${status}`
+        );
 
-            // Atualiza o status do pedido
-            pedidos[cod].status = status;
+        botao.type = "button";
 
-            // Mostra uma mensagem de confirmação
-            $("msgDono").textContent =
-                `Pedido #${cod} agora está: ${status}`;
+        botao.onclick = async () => {
+
+            const codigo = $("codigoDono").value.trim();
+
+            if (!/^\d+$/.test(codigo)) {
+
+                $("msgDono").textContent =
+                    "Digite um código de pedido válido.";
+
+                return;
+            }
+
+            try {
+
+                const dados = await requisicao(
+                    `/api/admin/pedidos/${codigo}/status`,
+                    "PATCH",
+                    {
+                        status: status
+                    }
+                );
+
+                $("msgDono").textContent =
+                    `Pedido #${codigo} agora está: ${dados.status}`;
+
+            } catch (erro) {
+
+                $("msgDono").textContent = erro.message;
+            }
+        };
+
+        $("botoesStatus").append(botao);
+    });
+}
+
+
+// ==========================================
+// PESQUISA
+// ==========================================
+
+if ($("busca")) {
+
+    $("busca").addEventListener("input", () => {
+
+        const pesquisa =
+            $("busca").value.trim().toLowerCase();
+
+        // Só atualiza a lista quando a tela de restaurantes está aberta.
+
+        if (!$("restaurantes").hidden) {
+
+            renderizarRestaurantes(pesquisa);
+
+            $("avisoRest").textContent = "";
+        }
+    });
+}
+
+
+// ==========================================
+// INICIALIZAÇÃO
+// ==========================================
+
+async function iniciarSite() {
+
+    $("menu").hidden = true;
+
+    mostrar("conta");
+
+    mostrarLogin();
+
+    configurarAdministracao();
+
+    atualizarContadorCarrinho();
+
+    try {
+
+        const sessao = await requisicao("/api/sessao");
+
+        if (sessao.logado) {
+
+            nome = sessao.nome;
+
+            $("menu").hidden = false;
+
+            await carregarRestaurantes();
+
+            listarRestaurantes();
 
         } else {
-            // Informa que o código não foi encontrado
-            $("msgDono").textContent =
-                "Código não encontrado.";
+
+            mostrar("conta");
+
+            mostrarLogin();
         }
-    };
 
-    // Adiciona o botão à área de administração
-    $("botoesStatus").append(botao);
-});
+    } catch (erro) {
 
+        console.error("Erro ao iniciar o site:", erro);
 
-// ---------- PESQUISA ----------
+        mostrar("conta");
 
-// Detecta quando o usuário digita no campo de busca
-$("busca").addEventListener("input", () => {
-
-    // Pega o texto digitado, remove espaços extras
-    // e transforma tudo em letras minúsculas
-    const pesquisa = $("busca").value.trim().toLowerCase();
-
-    // Atualiza a lista conforme o texto pesquisado
-    renderizarRestaurantes(pesquisa);
-
-    // Limpa o aviso se a tela de restaurantes estiver aberta
-    if (!$("restaurantes").hidden) {
-        $("avisoRest").textContent = "";
+        mostrarLogin();
     }
-});
+}
 
 
-// ---------- INÍCIO ----------
-
-// Exibe a lista de restaurantes quando o site é carregado
-listarRestaurantes();
+iniciarSite();
