@@ -1,4 +1,5 @@
 
+import os
 import sqlite3
 import hashlib
 import hmac
@@ -30,7 +31,15 @@ app = Flask(
     static_url_path=""
 )
 
-app.secret_key = secrets.token_hex(32)
+app.secret_key = os.environ.get(
+    "NOVATECH_SECRET_KEY",
+    "novatech_delivery_chave_local_2026"
+)
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax"
+)
 
 STATUS = [
     "Em preparação",
@@ -82,9 +91,7 @@ def verificar_senha(senha, senha_armazenada):
         separador = ":" if ":" in senha_armazenada else "$"
         sal, hash_original = senha_armazenada.split(separador, 1)
 
-        possibilidades = [
-            sal.encode("utf-8")
-        ]
+        possibilidades = [sal.encode("utf-8")]
 
         try:
             possibilidades.append(bytes.fromhex(sal))
@@ -121,9 +128,7 @@ def esta_aberto(abertura, fechamento):
 
 
 def verificar_login():
-    if not cliente_logado():
-        return False
-    return True
+    return cliente_logado() is not None
 
 
 # ==========================================
@@ -428,6 +433,7 @@ def login():
 
 @app.route("/api/logout", methods=["POST"])
 def logout():
+
     session.clear()
 
     return jsonify({
@@ -714,7 +720,6 @@ def criar_pedido():
 
     itens_recebidos = dados.get("itens")
 
-    # Compatibilidade com pedidos antigos de um único produto
     if itens_recebidos is None and dados.get("produto_id"):
         itens_recebidos = [{
             "produto_id": dados.get("produto_id"),

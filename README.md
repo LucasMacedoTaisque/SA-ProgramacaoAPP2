@@ -7,6 +7,8 @@ A ideia é criar um site onde o usuário possa escolher um restaurante, ver os p
 
 Primeiro, abra a pasta do projeto no VS Code e abra o terminal.
 
+execute o app.py no terminal para iniciar.
+
 Para iniciar o servidor, digite:
 `python codigo/servidor.py`
 

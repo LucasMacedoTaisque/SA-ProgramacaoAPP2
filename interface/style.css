@@ -1,564 +1,761 @@
+
 /* =================================
-   CORES E VARIÁVEIS DO SITE
+   NOVATECH DELIVERY - TEMA DARK
+   PRETO + AZUL
 ================================= */
 
-/* Define cores que podem ser reutilizadas em todo o CSS */
 :root {
-    --fundo: #f7f7f7;          /* Cor de fundo da página */
-    --papel: #ffffff;          /* Cor branca dos cartões e áreas */
-    --tinta: #333333;          /* Cor principal dos textos */
-    --suave: #777777;          /* Cor dos textos secundários */
-    --borda: #eeeeee;          /* Cor das bordas */
-    --marca: #ea1d2c;          /* Cor principal da NovaTech */
-    --marca-escura: #c81020;   /* Cor mais escura da marca */
-    --erro: #d71920;           /* Cor das mensagens de erro */
+    --fundo: #090d16;
+    --papel: #111827;
+    --cartao: #151f30;
+    --cartao-hover: #1b2940;
+
+    --tinta: #f1f5f9;
+    --suave: #94a3b8;
+
+    --borda: #263449;
+    --marca: #2589ff;
+    --marca-escura: #1265ce;
+    --erro: #ff555f;
+
+    --azul-claro: #60a5fa;
+    --sombra: 0 8px 25px #00000035;
 }
 
-/* Faz largura e altura dos elementos incluírem padding e borda */
+/* =================================
+   CONFIGURAÇÕES GERAIS
+================================= */
+
 * {
     box-sizing: border-box;
 }
 
-/* Configura a aparência geral da página */
-body {
-    margin: 0;                 /* Remove a margem padrão */
-    background: var(--fundo);  /* Aplica a cor de fundo */
-    color: var(--tinta);       /* Define a cor dos textos */
-    font-family: Arial, sans-serif; /* Define a fonte */
-    line-height: 1.5;          /* Espaçamento entre linhas */
+html {
+    scroll-behavior: smooth;
 }
 
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--fundo);
+    color: var(--tinta);
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+::selection {
+    background: var(--marca);
+    color: white;
+}
 
 /* =================================
    CABEÇALHO
 ================================= */
 
-/* Organiza o nome, a busca e o relógio */
 header {
-    display: flex;             /* Coloca os elementos lado a lado */
-    justify-content: space-between; /* Distribui os elementos */
-    align-items: center;       /* Alinha os elementos verticalmente */
-    gap: 25px;                 /* Espaço entre os elementos */
-    max-width: 1200px;         /* Limita a largura do cabeçalho */
-    margin: auto;              /* Centraliza o cabeçalho */
-    padding: 22px 30px;        /* Espaçamento interno */
-    background: var(--papel);  /* Fundo branco */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+
+    max-width: 1200px;
+    margin: auto;
+    padding: 24px 30px;
+
+    background: var(--papel);
+    border-bottom: 1px solid var(--borda);
+    border-radius: 0 0 14px 14px;
 }
 
-/* Estiliza o título principal do site */
 h1 {
-    margin: 0;                 /* Remove a margem */
-    color: var(--marca);       /* Usa a cor da marca */
-    font-size: 30px;           /* Tamanho da letra */
-    font-weight: bold;         /* Deixa o texto em negrito */
+    margin: 0;
+    color: var(--marca);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
 }
 
-/* Estiliza o relógio */
 #relogio {
-    color: var(--suave);       /* Cor cinza */
-    font-weight: bold;         /* Texto em negrito */
+    color: var(--suave);
+    font-weight: bold;
+    font-size: 14px;
+    white-space: nowrap;
 }
 
-/* Define a largura da área de pesquisa */
 .busca {
     width: 420px;
 }
 
-/* Estiliza o campo de pesquisa */
 .busca input {
-    width: 100%;               /* Ocupa toda a largura disponível */
-    margin: 0;                 /* Remove a margem */
-    padding: 13px 16px;        /* Espaçamento interno */
-    border-radius: 10px;       /* Arredonda os cantos */
-    background: #f7f7f7;       /* Fundo cinza claro */
-}
+    width: 100%;
+    margin: 0;
+    padding: 13px 17px;
 
+    border-radius: 10px;
+    background: #0b1220;
+    border: 1px solid var(--borda);
+}
 
 /* =================================
    NAVEGAÇÃO
 ================================= */
 
-/* Organiza os botões do menu */
 nav {
-    display: flex;             /* Coloca os botões lado a lado */
-    flex-wrap: wrap;           /* Permite quebrar linha */
-    gap: 12px;                 /* Espaço entre os botões */
-    max-width: 1200px;         /* Limita a largura */
-    margin: auto;              /* Centraliza o menu */
-    padding: 12px 30px;        /* Espaçamento interno */
-    background: var(--papel);  /* Fundo branco */
-    border-top: 1px solid var(--borda); /* Linha superior */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    max-width: 1200px;
+    margin: auto;
+    padding: 16px 30px;
+
+    background: var(--papel);
+    border-bottom: 1px solid var(--borda);
 }
 
-/* Esconde elementos que possuem o atributo hidden */
-[hidden] {
-    display: none !important;
+nav button {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--suave);
+    font-weight: bold;
 }
 
+nav button:hover {
+    background: #1b2d48;
+    border-color: var(--marca);
+    color: white;
+}
 
 /* =================================
    CONTEÚDO PRINCIPAL
 ================================= */
 
-/* Define o espaço onde aparecem as telas do site */
 main {
-    max-width: 1200px;         /* Largura máxima */
-    margin: 25px auto;         /* Espaço externo e centralização */
-    padding: 25px 30px;        /* Espaçamento interno */
-    background: var(--papel);  /* Fundo branco */
-    border-radius: 12px;       /* Cantos arredondados */
+    max-width: 1200px;
+    min-height: 500px;
+
+    margin: 28px auto;
+    padding: 30px;
+
+    background: var(--papel);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+
+    box-shadow: var(--sombra);
 }
 
-/* Estiliza os títulos secundários */
 h2 {
-    font-size: 23px;           /* Tamanho da fonte */
-    margin-bottom: 20px;       /* Espaço abaixo do título */
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: var(--tinta);
 }
 
+h3 {
+    color: var(--tinta);
+}
 
 /* =================================
    BANNER PRINCIPAL
 ================================= */
 
-/* Cria a área de destaque da página inicial */
 .banner {
-    padding: 40px;             /* Espaçamento interno */
-    margin-bottom: 35px;       /* Espaço abaixo do banner */
-    border-radius: 12px;       /* Arredonda os cantos */
-    background: var(--marca);  /* Fundo vermelho */
-    color: white;              /* Texto branco */
+    position: relative;
+    overflow: hidden;
+
+    padding: 50px;
+    margin-bottom: 38px;
+
+    border: 1px solid #2879d9;
+    border-radius: 16px;
+
+    background:
+        radial-gradient(
+            circle at 85% 20%,
+            #2589ff55,
+            transparent 35%
+        ),
+        linear-gradient(
+            120deg,
+            #10264a,
+            #101827 75%
+        );
+
+    color: white;
+    box-shadow: 0 8px 30px #0066ff20;
 }
 
-/* Estiliza o pequeno texto acima do título do banner */
 .banner-texto span {
-    font-size: 12px;           /* Tamanho pequeno */
-    font-weight: bold;         /* Negrito */
-    letter-spacing: 2px;       /* Espaçamento entre letras */
+    color: var(--azul-claro);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
 }
 
-/* Estiliza o título do banner */
 .banner h2 {
-    font-size: 32px;           /* Tamanho do título */
-    margin: 12px 0;            /* Espaçamento vertical */
+    max-width: 600px;
+    margin: 12px 0;
+    color: white;
+    font-size: 36px;
+    line-height: 1.2;
 }
 
-/* Estiliza o parágrafo do banner */
 .banner p {
-    margin: 0;                 /* Remove a margem */
-    font-size: 16px;           /* Tamanho do texto */
+    margin: 0;
+    color: #c4d4e9;
+    font-size: 16px;
 }
-
 
 /* =================================
    TÍTULOS E TEXTOS
 ================================= */
 
-/* Ajusta o espaço abaixo dos títulos das seções */
+.titulo-secao {
+    margin-bottom: 22px;
+}
+
 .titulo-secao h2 {
     margin-bottom: 5px;
 }
 
-/* Estiliza os parágrafos das seções */
 .titulo-secao p {
-    margin-top: 0;             /* Remove espaço acima */
-    color: var(--suave);       /* Texto cinza */
+    margin-top: 0;
+    color: var(--suave);
 }
 
-/* Adiciona espaço abaixo da área de boas-vindas */
 .boas-vindas {
     margin-bottom: 25px;
 }
 
+.boas-vindas p {
+    color: var(--suave);
+}
 
 /* =================================
    BOTÕES
 ================================= */
 
-/* Define o estilo padrão de todos os botões */
 button {
-    padding: 11px 18px;        /* Espaçamento interno */
-    border: 1px solid var(--borda); /* Borda */
-    border-radius: 8px;        /* Cantos arredondados */
-    background: white;         /* Fundo branco */
-    color: var(--tinta);       /* Texto escuro */
-    font: inherit;             /* Usa a fonte do site */
-    cursor: pointer;           /* Mostra a mão ao passar o mouse */
-    transition: 0.2s;          /* Suaviza as mudanças */
+    padding: 12px 19px;
+
+    border: 1px solid var(--borda);
+    border-radius: 9px;
+
+    background: #1a2638;
+    color: var(--tinta);
+
+    font: inherit;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-/* Efeito ao passar o mouse sobre os botões */
 button:hover {
-    border-color: var(--marca); /* Borda vermelha */
-    color: var(--marca);       /* Texto vermelho */
+    border-color: var(--marca);
+    background: #203653;
+    color: white;
+    transform: translateY(-2px);
 }
 
-/* Estilo dos botões principais */
+button:active {
+    transform: scale(0.98);
+}
+
+button:focus-visible {
+    outline: 2px solid var(--azul-claro);
+    outline-offset: 3px;
+}
+
 .principal {
-    background: var(--marca);  /* Fundo vermelho */
-    color: white;              /* Texto branco */
-    border-color: var(--marca); /* Borda vermelha */
-    font-weight: bold;         /* Texto em negrito */
+    background: var(--marca);
+    color: white;
+    border-color: var(--marca);
+    font-weight: bold;
+    box-shadow: 0 4px 14px #2589ff30;
 }
 
-/* Efeito ao passar o mouse no botão principal */
 .principal:hover {
-    background: var(--marca-escura); /* Vermelho mais escuro */
+    background: var(--marca-escura);
+    border-color: var(--marca-escura);
+    color: white;
+    box-shadow: 0 5px 18px #2589ff45;
+}
+
+.voltar {
+    margin-top: 15px;
+    background: #172235;
+    color: #cbd5e1;
+}
+
+.voltar:hover {
+    background: #23334b;
     color: white;
 }
 
-/* Adiciona espaço acima do botão voltar */
-.voltar {
-    margin-top: 15px;
-}
-
-/* Estilo dos elementos relacionados ao dono */
 .dono {
-    color: var(--suave);
+    color: var(--azul-claro);
 }
 
-/* Estilo dos botões de ações perigosas */
 .perigo {
-    color: var(--erro);        /* Texto vermelho */
-    border-color: var(--erro); /* Borda vermelha */
+    color: var(--erro);
+    border-color: var(--erro);
 }
 
+.perigo:hover {
+    background: #451b25;
+    color: white;
+}
 
 /* =================================
    CAMPOS DE FORMULÁRIO
 ================================= */
 
-/* Estiliza os textos que identificam os campos */
 label {
-    display: block;            /* Ocupa uma linha inteira */
-    margin: 15px 0;            /* Espaçamento vertical */
-    font-weight: bold;         /* Texto em negrito */
+    display: block;
+    margin: 15px 0 7px;
+    color: #cbd5e1;
+    font-weight: bold;
+    font-size: 14px;
 }
 
-/* Estiliza os campos de entrada */
 input {
-    display: block;            /* Coloca o campo em uma linha */
-    width: 100%;               /* Ocupa toda a largura */
-    padding: 13px;             /* Espaçamento interno */
-    margin-top: 6px;           /* Espaço acima */
-    border: 1px solid var(--borda); /* Borda */
-    border-radius: 8px;        /* Cantos arredondados */
-    background: white;         /* Fundo branco */
-    color: var(--tinta);       /* Cor do texto */
-    font: inherit;             /* Usa a fonte do site */
+    display: block;
+    width: 100%;
+
+    padding: 13px 15px;
+    margin-top: 6px;
+
+    border: 1px solid var(--borda);
+    border-radius: 9px;
+
+    background: #0b1220;
+    color: var(--tinta);
+
+    font: inherit;
+
+    transition: 0.2s ease;
 }
 
-/* Destaca o campo quando ele está selecionado */
+input::placeholder {
+    color: #64748b;
+}
+
 input:focus {
-    outline: 2px solid var(--marca); /* Contorno vermelho */
+    outline: none;
+    border-color: var(--marca);
+    box-shadow: 0 0 0 3px #2589ff20;
 }
 
-/* Define a cor das mensagens de erro */
+input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
 .erro {
     color: var(--erro);
+    font-weight: 500;
 }
-
 
 /* =================================
    LISTAS E CARTÕES
 ================================= */
 
-/* Organiza os cartões em duas colunas */
 .lista {
-    display: grid;             /* Ativa o sistema de grade */
-    grid-template-columns: repeat(2, 1fr); /* Duas colunas iguais */
-    gap: 18px;                 /* Espaço entre os cartões */
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
 }
 
-/* Estiliza os cartões gerais */
 .cartao {
-    display: flex;             /* Organiza o conteúdo lado a lado */
-    justify-content: space-between; /* Separa os elementos */
-    align-items: center;       /* Alinha verticalmente */
-    gap: 12px;                 /* Espaço entre elementos */
-    width: 100%;               /* Ocupa toda a largura */
-    padding: 20px;             /* Espaçamento interno */
-    background: white;         /* Fundo branco */
-    border: 1px solid var(--borda); /* Borda */
-    border-radius: 12px;       /* Cantos arredondados */
-    text-align: left;          /* Alinha o texto à esquerda */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    padding: 20px;
+
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+
+    color: var(--tinta);
+    text-align: left;
+
+    transition: 0.2s ease;
 }
 
-/* Efeito ao passar o mouse nos cartões */
 .cartao:hover {
-    border-color: var(--marca); /* Borda vermelha */
-    box-shadow: 0 3px 12px #00000010; /* Sombra leve */
+    background: var(--cartao-hover);
+    border-color: var(--marca);
+    box-shadow: 0 5px 20px #00000030;
 }
 
-/* Mantém o cartão fixo sem cursor de clique */
 .cartao.fixo {
     cursor: default;
 }
 
-/* Estiliza o nome dentro do cartão */
+.cartao.fixo:hover {
+    transform: none;
+}
+
 .cartao-nome {
     display: block;
+    color: white;
     font-weight: bold;
 }
 
-/* Define a cor de textos pequenos e mensagens vazias */
 .cartao small,
 .vazio {
     color: var(--suave);
 }
 
-/* Destaca preços e códigos */
 .preco,
 .codigo {
-    color: var(--marca);
+    color: var(--azul-claro);
     font-weight: bold;
 }
 
-
 /* =================================
-   STATUS DOS PEDIDOS E RESTAURANTES
+   STATUS
 ================================= */
 
-/* Estilo geral das etiquetas de status */
 .selo,
 .status {
-    padding: 4px 10px;         /* Espaçamento interno */
-    border-radius: 20px;       /* Formato arredondado */
-    font-size: 13px;           /* Texto menor */
-    font-weight: bold;         /* Texto em negrito */
+    display: inline-block;
+    padding: 5px 11px;
+
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
 }
 
-/* Cor para restaurante aberto e pedido entregue */
 .selo.aberto,
 .s2 {
-    background: #e5f7ed;       /* Fundo verde claro */
-    color: #16834a;            /* Texto verde */
+    background: #123c32;
+    color: #5ce0a2;
 }
 
-/* Cor para restaurante fechado */
 .selo.fechado {
-    background: #eeeeee;
-    color: #777777;
+    background: #293344;
+    color: #aab5c5;
 }
 
-/* Cor para pedido em preparação */
 .s0 {
-    background: #fff1d6;
-    color: #996000;
+    background: #493719;
+    color: #ffd477;
 }
 
-/* Cor para pedido a caminho */
 .s1 {
-    background: #e5f0ff;
-    color: #2464a5;
+    background: #142f50;
+    color: #78b9ff;
 }
-
 
 /* =================================
    CAIXAS DE INFORMAÇÃO
 ================================= */
 
-/* Estiliza caixas que apresentam informações */
 .caixa {
-    padding: 18px;             /* Espaçamento interno */
-    background: white;         /* Fundo branco */
-    border: 1px solid var(--borda); /* Borda */
-    border-radius: 12px;       /* Cantos arredondados */
+    padding: 20px;
+
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 13px;
 }
 
-/* Ajusta os parágrafos dentro das caixas */
 .caixa p {
     margin: 6px 0;
+    color: #cbd5e1;
 }
 
-/* Adiciona espaço acima dos botões das caixas */
 .caixa button {
     margin-top: 10px;
 }
 
-/* Organiza elementos em uma linha, permitindo quebra */
 .linha {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
 }
 
-/* Destaca a mensagem da área do dono */
 #msgDono {
     font-weight: bold;
+    color: var(--azul-claro);
 }
 
-
 /* =================================
-   EFEITOS
+   FOTOS DOS RESTAURANTES E COMIDAS
 ================================= */
 
-/* Ativa transições suaves quando o usuário não
-   prefere reduzir os movimentos da interface */
+.imagem-cartao-restaurante {
+    display: block;
+    width: 100%;
+    height: 180px;
+
+    object-fit: cover;
+    border-radius: 12px 12px 0 0;
+}
+
+.imagem-comida {
+    display: block;
+    width: 100%;
+    height: 150px;
+
+    object-fit: cover;
+    border-radius: 10px 10px 0 0;
+}
+
+.cartao-restaurante {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 280px;
+    padding: 0;
+
+    overflow: hidden;
+
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+
+    text-align: left;
+}
+
+.cartao-restaurante:hover {
+    background: var(--cartao-hover);
+    border-color: var(--marca);
+    box-shadow: 0 8px 25px #00000040;
+}
+
+.cartao-comida {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 250px;
+    padding: 0;
+
+    overflow: hidden;
+
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+
+    text-align: left;
+}
+
+.cartao-comida:hover {
+    background: var(--cartao-hover);
+    border-color: var(--marca);
+    box-shadow: 0 8px 25px #00000040;
+}
+
+.informacoes-cartao {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 100%;
+    padding: 15px;
+}
+
+.lista-restaurantes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.lista-comidas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 22px;
+}
+
+.imagem-restaurante {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: 240px;
+
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+/* =================================
+   CABEÇALHO DO CARDÁPIO
+================================= */
+
+.cabecalho-cardapio {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+
+    margin-bottom: 28px;
+}
+
+.identificacao-cardapio {
+    color: var(--azul-claro);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+/* =================================
+   RESUMO E PEDIDOS
+================================= */
+
+#textoResumo {
+    color: var(--tinta);
+}
+
+#listaPedidos .cartao,
+#listaCarrinho .cartao {
+    background: var(--cartao);
+}
+
+#totalCarrinho {
+    color: var(--azul-claro);
+}
+
+/* =================================
+   ANIMAÇÕES
+================================= */
+
 @media (prefers-reduced-motion: no-preference) {
-    button {
-        transition: 0.2s;
+    main {
+        animation: aparecer 0.35s ease;
+    }
+
+    @keyframes aparecer {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 }
 
-
 /* =================================
-   RESPONSIVIDADE GERAL
+   BARRA DE ROLAGEM
 ================================= */
 
-/* Aplica ajustes em telas menores, como celulares */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--fundo);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #263b58;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--marca);
+}
+
+/* =================================
+   RESPONSIVIDADE
+================================= */
+
 @media (max-width: 700px) {
 
-    /* Permite que os elementos do cabeçalho quebrem linha */
     header {
         flex-wrap: wrap;
-        padding: 16px;
+        padding: 18px;
+        border-radius: 0;
     }
 
-    /* Faz a busca ocupar toda a largura */
     .busca {
         width: 100%;
+        order: 3;
     }
 
-    /* Reduz o espaçamento do menu */
     nav {
         padding: 12px 16px;
     }
 
-    /* Ajusta o conteúdo principal para telas pequenas */
     main {
-        margin: 10px;
-        padding: 16px;
+        margin: 12px;
+        padding: 18px;
     }
 
-    /* Mostra os cartões em apenas uma coluna */
     .lista {
         grid-template-columns: 1fr;
     }
 
-    /* Reduz o espaço interno do banner */
     .banner {
-        padding: 25px;
+        padding: 28px;
     }
 
-    /* Diminui o título do banner */
     .banner h2 {
-        font-size: 24px;
+        font-size: 26px;
     }
-}
 
-
-/* =================================
-   TAMANHO DAS FOTOS
-================================= */
-
-/* Define o tamanho das fotos dos cartões de restaurantes */
-.imagem-cartao-restaurante {
-    width: 100%;               /* Ocupa a largura do cartão */
-    height: 180px;              /* Altura fixa da imagem */
-    object-fit: cover;         /* Preenche sem deformar a foto */
-    display: block;            /* Remove espaço extra de imagem inline */
-    border-radius: 12px 12px 0 0; /* Arredonda os cantos superiores */
-}
-
-/* Define o tamanho das fotos dos produtos do cardápio */
-.imagem-comida {
-    width: 100%;
-    height: 150px;
-    object-fit: cover;
-    display: block;
-    border-radius: 10px 10px 0 0;
-}
-
-/* Organiza os cartões dos restaurantes */
-.cartao-restaurante {
-    width: 100%;
-    max-width: 280px;           /* Limita a largura do cartão */
-    padding: 0;
-    overflow: hidden;           /* Esconde o conteúdo que ultrapassa */
-    display: flex;
-    flex-direction: column;     /* Coloca imagem e texto um abaixo do outro */
-    text-align: left;
-}
-
-/* Organiza os cartões das comidas */
-.cartao-comida {
-    width: 100%;
-    max-width: 250px;
-    padding: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-}
-
-/* Organiza as informações dentro dos cartões */
-.informacoes-cartao {
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;                   /* Espaço entre as informações */
-}
-
-/* Organiza os restaurantes em uma grade automática */
-.lista-restaurantes {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    /* Cria colunas que se ajustam ao espaço disponível */
-    gap: 20px;
-}
-
-/* Organiza os produtos do cardápio em uma grade */
-.lista-comidas {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-}
-
-/* Define o tamanho da foto grande no cabeçalho do cardápio */
-.imagem-restaurante {
-    width: 100%;
-    max-width: 500px;           /* Limita a largura da foto */
-    height: 240px;              /* Define a altura */
-    object-fit: cover;          /* Evita deformar a imagem */
-    border-radius: 14px;        /* Arredonda os cantos */
-    display: block;
-}
-
-/* Organiza a foto e as informações do cabeçalho do cardápio */
-.cabecalho-cardapio {
-    display: flex;              /* Coloca imagem e texto lado a lado */
-    align-items: center;        /* Alinha verticalmente */
-    gap: 25px;                  /* Espaço entre imagem e texto */
-    margin-bottom: 25px;
-}
-
-
-/* =================================
-   RESPONSIVIDADE DAS FOTOS
-================================= */
-
-/* Ajusta as imagens e o cabeçalho em celulares */
-@media (max-width: 600px) {
-
-    /* Coloca a foto acima das informações do cardápio */
     .cabecalho-cardapio {
         flex-direction: column;
         align-items: flex-start;
     }
 
-    /* Ajusta a foto principal do restaurante */
     .imagem-restaurante {
         max-width: 100%;
         height: 190px;
     }
 
-    /* Diminui as fotos dos cartões de restaurantes */
     .imagem-cartao-restaurante {
-        height: 150px;
+        height: 160px;
     }
 
-    /* Diminui as fotos dos produtos */
     .imagem-comida {
-        height: 140px;
+        height: 145px;
+    }
+
+    .cartao-restaurante,
+    .cartao-comida {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+
+    h1 {
+        font-size: 25px;
+    }
+
+    main {
+        padding: 14px;
+    }
+
+    .banner {
+        padding: 22px;
+    }
+
+    .banner h2 {
+        font-size: 23px;
+    }
+
+    button {
+        padding: 10px 14px;
     }
 }

@@ -1,5 +1,5 @@
-1. Melhorar o README
-2. Nao da pra colocar as comidas do carrinho que volta ao inicio
-3. Quando aperto em qualquer menu apos selecionar a comida volta ao inicio sem motivo
-4.O visual nao a cores atraentes como laranja com preto ou vermelho com amarelo
-5.Apos tentar finalizar o carrinho pede para fazer o login e apos isso ao tentar novamente finalizar o pedido ele volta ao mesmo lugar e nunca da certo finalizar os pedidos"
+1. Melhorar o README (`acresentado executar o app.py`)
+2. Nao da pra colocar as comidas do carrinho que volta ao inicio (`agora é possivel`)
+3. Quando aperto em qualquer menu apos selecionar a comida volta ao inicio sem motivo (`todos os botões funcionam agora sem erros`)
+4. O visual nao a cores atraentes como laranja com preto ou vermelho com amarelo (`visual mudado pra preto e azul`)
+5. Apos tentar finalizar o carrinho pede para fazer o login e apos isso ao tentar novamente finalizar o pedido ele volta ao mesmo lugar e nunca da certo finalizar os pedidos" (`agora o pedido pode ser finalizado e acompanhado`)

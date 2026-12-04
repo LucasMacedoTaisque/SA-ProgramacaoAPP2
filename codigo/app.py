@@ -109,9 +109,6 @@ def cadastrar_dados_iniciais():
                     )
 
 
-inicializar_banco()
-
-
 # =====================================================
 # FUNÇÕES AUXILIARES
 # =====================================================
@@ -1308,31 +1305,38 @@ def menu_administrativo():
 # MENU PRINCIPAL
 # =====================================================
 
-while True:
-    print("\n========== NOVATECH DELIVERY ==========")
-    print("1 - Criar conta")
-    print("2 - Entrar na conta")
-    print("3 - Administração (teste)")
-    print("0 - Sair")
+def main():
+    inicializar_banco()
 
-    opcao = input("Escolha: ")
+    while True:
+        print("\n========== NOVATECH DELIVERY ==========")
+        print("1 - Criar conta")
+        print("2 - Entrar na conta")
+        print("3 - Administração (teste)")
+        print("0 - Sair")
 
-    if opcao == "1":
-        cadastrar_cliente()
+        opcao = input("Escolha: ")
 
-    elif opcao == "2":
-        resultado = entrar_conta()
+        if opcao == "1":
+            cadastrar_cliente()
 
-        if resultado is not None:
-            id_cliente, nome = resultado
-            menu_cliente(id_cliente, nome)
+        elif opcao == "2":
+            resultado = entrar_conta()
 
-    elif opcao == "3":
-        menu_administrativo()
+            if resultado is not None:
+                id_cliente, nome = resultado
+                menu_cliente(id_cliente, nome)
 
-    elif opcao == "0":
-        print("Saindo do NovaTech Delivery...")
-        break
+        elif opcao == "3":
+            menu_administrativo()
 
-    else:
-        print("Opção inválida.")
+        elif opcao == "0":
+            print("Saindo do NovaTech Delivery...")
+            break
+
+        else:
+            print("Opção inválida.")
+
+
+if __name__ == "__main__":
+    main()

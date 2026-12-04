@@ -4,245 +4,486 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>NovaTech Delivery</title>
+
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
+
 <body>
 
+    <!-- CABEÇALHO -->
     <header>
         <h1>NovaTech</h1>
 
         <div class="busca">
-            <input type="search" id="busca"
-                placeholder="Busque por restaurantes ou pratos...">
+            <input
+                type="search"
+                id="busca"
+                placeholder="Busque por restaurantes ou pratos..."
+                aria-label="Buscar restaurantes ou pratos"
+            >
         </div>
 
         <div id="relogio">00:00:00</div>
     </header>
 
+    <!-- MENU PRINCIPAL -->
     <nav id="menu" hidden>
-        <button onclick="listarRestaurantes()">Início</button>
-        <button onclick="abrirCarrinho()">
+        <button type="button" onclick="listarRestaurantes()">
+            Início
+        </button>
+
+        <button type="button" onclick="abrirCarrinho()">
             Carrinho (<span id="contadorCarrinho">0</span>)
         </button>
-        <button onclick="abrirPedidos()">Meus pedidos</button>
-        <button class="dono" onclick="mostrar('dono')">
+
+        <button type="button" onclick="abrirPedidos()">
+            Meus pedidos
+        </button>
+
+        <button
+            type="button"
+            class="dono"
+            onclick="mostrar('dono')"
+        >
             Administração
         </button>
-        <button onclick="sair()">Sair</button>
+
+        <button type="button" onclick="sair()">
+            Sair
+        </button>
     </nav>
 
     <main>
 
         <!-- LOGIN E CADASTRO -->
-        <section id="conta">
+        <section id="conta" hidden>
+
             <div class="boas-vindas">
-                <h2 id="tituloConta">Bem-vindo ao NovaTech Delivery!</h2>
-                <p id="descricaoConta">Entre na sua conta para continuar.</p>
+                <h2 id="tituloConta">
+                    Bem-vindo ao NovaTech Delivery!
+                </h2>
+
+                <p id="descricaoConta">
+                    Entre na sua conta para continuar.
+                </p>
             </div>
 
             <div class="caixa">
-                <form id="formLogin"
-                    onsubmit="event.preventDefault(); entrarConta();">
+
+                <!-- LOGIN -->
+                <form
+                    id="formLogin"
+                    onsubmit="event.preventDefault(); entrarConta();"
+                >
 
                     <h2>Entrar na sua conta</h2>
 
-                    <label for="telefoneLogin">Telefone:</label>
-                    <input type="text" id="telefoneLogin"
-                        placeholder="Digite seu telefone" required>
+                    <label for="telefoneLogin">
+                        Telefone:
+                    </label>
 
-                    <label for="senhaLogin">Senha:</label>
-                    <input type="password" id="senhaLogin"
-                        placeholder="Digite sua senha" required>
+                    <input
+                        type="text"
+                        id="telefoneLogin"
+                        placeholder="Digite seu telefone"
+                        autocomplete="tel"
+                        required
+                    >
 
-                    <button class="principal" type="submit">Entrar</button>
+                    <label for="senhaLogin">
+                        Senha:
+                    </label>
+
+                    <input
+                        type="password"
+                        id="senhaLogin"
+                        placeholder="Digite sua senha"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        class="principal"
+                        type="submit"
+                    >
+                        Entrar
+                    </button>
 
                     <p>Ainda não tem uma conta?</p>
 
-                    <button type="button" class="voltar"
-                        onclick="mostrarCadastro()">
+                    <button
+                        type="button"
+                        class="voltar"
+                        onclick="mostrarCadastro()"
+                    >
                         Criar minha conta
                     </button>
+
                 </form>
 
-                <form id="formCadastro" hidden
-                    onsubmit="event.preventDefault(); criarConta();">
+                <!-- CADASTRO -->
+                <form
+                    id="formCadastro"
+                    hidden
+                    onsubmit="event.preventDefault(); criarConta();"
+                >
 
                     <h2>Criar uma conta</h2>
 
-                    <label for="nome">Nome completo:</label>
-                    <input type="text" id="nome"
-                        placeholder="Digite seu nome completo" required>
+                    <label for="nome">
+                        Nome completo:
+                    </label>
 
-                    <label for="telefoneCadastro">Telefone:</label>
-                    <input type="text" id="telefoneCadastro"
-                        placeholder="Digite seu telefone" required>
+                    <input
+                        type="text"
+                        id="nome"
+                        placeholder="Digite seu nome completo"
+                        autocomplete="name"
+                        required
+                    >
 
-                    <label for="senhaCadastro">Senha:</label>
-                    <input type="password" id="senhaCadastro"
-                        placeholder="Crie uma senha" required>
+                    <label for="telefoneCadastro">
+                        Telefone:
+                    </label>
 
-                    <button class="principal" type="submit">Cadastrar</button>
+                    <input
+                        type="text"
+                        id="telefoneCadastro"
+                        placeholder="Digite seu telefone"
+                        autocomplete="tel"
+                        required
+                    >
+
+                    <label for="senhaCadastro">
+                        Senha:
+                    </label>
+
+                    <input
+                        type="password"
+                        id="senhaCadastro"
+                        placeholder="Crie uma senha"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        class="principal"
+                        type="submit"
+                    >
+                        Cadastrar
+                    </button>
 
                     <p>Já possui uma conta?</p>
 
-                    <button type="button" class="voltar"
-                        onclick="mostrarLogin()">
+                    <button
+                        type="button"
+                        class="voltar"
+                        onclick="mostrarLogin()"
+                    >
                         Voltar para o login
                     </button>
+
                 </form>
 
-                <p id="erroNome" class="erro"></p>
+                <p id="erroNome" class="erro" aria-live="polite"></p>
+
             </div>
         </section>
 
         <!-- RESTAURANTES -->
         <section id="restaurantes" hidden>
+
             <div class="banner">
+
                 <div class="banner-texto">
                     <span>NA NOVATECH TEM</span>
-                    <h2>Seu pedido favorito, do seu jeito!</h2>
-                    <p>Encontre restaurantes e aproveite suas comidas favoritas.</p>
+
+                    <h2>
+                        Seu pedido favorito, do seu jeito!
+                    </h2>
+
+                    <p>
+                        Encontre restaurantes e aproveite suas comidas favoritas.
+                    </p>
                 </div>
+
             </div>
 
             <div class="restaurantes-area">
+
                 <div class="titulo-secao">
                     <h2>Restaurantes disponíveis</h2>
                     <p>Escolha onde pedir hoje</p>
                 </div>
 
-                <div id="listaRest" class="lista lista-restaurantes"></div>
-                <p id="avisoRest" class="erro"></p>
+                <div
+                    id="listaRest"
+                    class="lista lista-restaurantes"
+                    aria-live="polite"
+                ></div>
+
+                <p id="avisoRest" class="erro" aria-live="polite"></p>
+
             </div>
         </section>
 
         <!-- CARDÁPIO -->
         <section id="cardapio" hidden>
+
             <div class="cabecalho-cardapio">
+
                 <div>
                     <span class="identificacao-cardapio">
                         CARDÁPIO DO RESTAURANTE
                     </span>
-                    <h2 id="tituloCardapio">Cardápio</h2>
-                    <p>Escolha as opções que deseja pedir.</p>
+
+                    <h2 id="tituloCardapio">
+                        Cardápio
+                    </h2>
+
+                    <p>
+                        Escolha as opções que deseja pedir.
+                    </p>
                 </div>
+
             </div>
 
-            <div id="listaItens" class="lista lista-comidas"></div>
+            <div
+                id="listaItens"
+                class="lista lista-comidas"
+                aria-live="polite"
+            ></div>
 
-            <button class="principal" onclick="abrirCarrinho()">
+            <button
+                type="button"
+                class="principal"
+                onclick="abrirCarrinho()"
+            >
                 Ver carrinho (<span id="contadorCardapio">0</span>)
             </button>
 
-            <button class="voltar" onclick="listarRestaurantes()">
+            <button
+                type="button"
+                class="voltar"
+                onclick="listarRestaurantes()"
+            >
                 Voltar aos restaurantes
             </button>
+
         </section>
 
         <!-- CARRINHO -->
         <section id="carrinho" hidden>
+
             <h2>Meu carrinho</h2>
+
             <p id="nomeRestauranteCarrinho"></p>
 
-            <div id="listaCarrinho" class="lista"></div>
+            <div
+                id="listaCarrinho"
+                class="lista"
+                aria-live="polite"
+            ></div>
 
             <div class="caixa">
-                <h3 id="totalCarrinho">Total: R$ 0,00</h3>
+                <h3 id="totalCarrinho">
+                    Total: R$ 0,00
+                </h3>
             </div>
 
-            <button class="principal" id="btnFinalizarCarrinho"
-                onclick="irParaEndereco()">
+            <button
+                type="button"
+                class="principal"
+                id="btnFinalizarCarrinho"
+                onclick="irParaEndereco()"
+            >
                 Continuar para entrega
             </button>
 
-            <button class="voltar" onclick="voltarCardapio()">
+            <button
+                type="button"
+                class="voltar"
+                onclick="voltarCardapio()"
+            >
                 Voltar ao cardápio
             </button>
+
         </section>
 
         <!-- ENDEREÇO -->
         <section id="endereco" hidden>
+
             <h2>Endereço de entrega</h2>
 
             <div class="caixa">
                 <p id="itemEscolhido"></p>
             </div>
 
-            <label for="rua">Rua:</label>
-            <input type="text" id="rua" placeholder="Nome da rua">
+            <label for="rua">
+                Rua:
+            </label>
 
-            <label for="numero">Número:</label>
-            <input type="text" id="numero"
-                placeholder="Número da residência">
+            <input
+                type="text"
+                id="rua"
+                placeholder="Nome da rua"
+                autocomplete="street-address"
+                required
+            >
 
-            <label for="bairro">Bairro:</label>
-            <input type="text" id="bairro" placeholder="Seu bairro">
+            <label for="numero">
+                Número:
+            </label>
 
-            <p id="erroEndereco" class="erro"></p>
+            <input
+                type="text"
+                id="numero"
+                placeholder="Número da residência"
+                required
+            >
 
-            <button id="btnEndereco" class="principal"
-                onclick="confirmarEndereco()">
+            <label for="bairro">
+                Bairro:
+            </label>
+
+            <input
+                type="text"
+                id="bairro"
+                placeholder="Seu bairro"
+                required
+            >
+
+            <p id="erroEndereco" class="erro" aria-live="polite"></p>
+
+            <button
+                type="button"
+                id="btnEndereco"
+                class="principal"
+                onclick="confirmarEndereco()"
+            >
                 Fazer pedido
             </button>
 
-            <button class="voltar" onclick="voltarCarrinho()">
+            <button
+                type="button"
+                class="voltar"
+                onclick="voltarCarrinho()"
+            >
                 Voltar ao carrinho
             </button>
+
         </section>
 
-        <!-- RESUMO -->
+        <!-- RESUMO DO PEDIDO -->
         <section id="resumo" hidden>
-            <h2>Pedido realizado!</h2>
-            <div class="caixa" id="textoResumo"></div>
 
-            <button class="principal" onclick="abrirPedidos()">
+            <h2>Pedido realizado!</h2>
+
+            <div
+                class="caixa"
+                id="textoResumo"
+                aria-live="polite"
+            ></div>
+
+            <button
+                type="button"
+                class="principal"
+                onclick="abrirPedidos()"
+            >
                 Acompanhar pedido
             </button>
 
-            <button class="voltar" onclick="listarRestaurantes()">
+            <button
+                type="button"
+                class="voltar"
+                onclick="listarRestaurantes()"
+            >
                 Voltar ao início
             </button>
+
         </section>
 
-        <!-- PEDIDOS -->
+        <!-- CONTA E PEDIDOS -->
         <section id="pedidos" hidden>
+
             <h2>Minha conta</h2>
 
             <div class="caixa">
+
                 <p id="contaNome"></p>
+
                 <p id="contaEndereco"></p>
-                <button onclick="editarEndereco()">Editar endereço</button>
+
+                <button
+                    type="button"
+                    onclick="editarEndereco()"
+                >
+                    Editar endereço
+                </button>
+
             </div>
 
             <h2>Meus pedidos</h2>
-            <div id="listaPedidos" class="lista"></div>
 
-            <button class="voltar" onclick="listarRestaurantes()">
+            <div
+                id="listaPedidos"
+                class="lista"
+                aria-live="polite"
+            ></div>
+
+            <button
+                type="button"
+                class="voltar"
+                onclick="listarRestaurantes()"
+            >
                 Voltar aos restaurantes
             </button>
+
         </section>
 
         <!-- ADMINISTRAÇÃO -->
         <section id="dono" hidden>
+
             <h2>Administração</h2>
-            <p>Atualização de status dos pedidos.</p>
 
-            <label for="codigoDono">Código do pedido:</label>
-            <input type="number" id="codigoDono"
-                placeholder="Digite o código">
+            <p>
+                Atualização de status dos pedidos.
+            </p>
 
-            <p id="msgDono"></p>
+            <label for="codigoDono">
+                Código do pedido:
+            </label>
+
+            <input
+                type="number"
+                id="codigoDono"
+                min="1"
+                placeholder="Digite o código"
+            >
+
+            <p id="msgDono" aria-live="polite"></p>
 
             <h2>Escolha o novo status:</h2>
-            <div id="botoesStatus" class="linha"></div>
 
-            <button class="voltar" onclick="listarRestaurantes()">
+            <div
+                id="botoesStatus"
+                class="linha"
+            ></div>
+
+            <button
+                type="button"
+                class="voltar"
+                onclick="listarRestaurantes()"
+            >
                 Voltar
             </button>
+
         </section>
 
     </main>
+
 </body>
 </html>
